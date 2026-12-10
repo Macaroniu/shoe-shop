@@ -103,7 +103,7 @@ async function showProductsScreen() {
 
 async function showOrdersScreen() {
     if (!canViewOrders()) {
-        alert('У вас нет доступа к просмотру заказов');
+        alert('Просмотр заказов доступен только менеджеру и администратору');
         return;
     }
 
