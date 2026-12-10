@@ -1,0 +1,55 @@
+// ER-диаграмма базы данных shoe_store (по моделям source/src/db/models/models.py).
+// Пересборка: dot -Tpdf docs/er_diagram.dot -o docs/er_diagram.pdf
+digraph shoe_store {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.5, ranksep=1.0, pad=0.3];
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10, arrowhead=crow, arrowtail=tee, dir=both];
+
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dde7f2"><b>users</b></td></tr>
+    <tr><td align="left">id: integer, PK</td></tr>
+    <tr><td align="left">role: varchar</td></tr>
+    <tr><td align="left">full_name: varchar</td></tr>
+    <tr><td align="left">login: varchar, UNIQUE</td></tr>
+    <tr><td align="left">password: varchar (хеш bcrypt)</td></tr></table>>];
+
+  pickup_points [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dde7f2"><b>pickup_points</b></td></tr>
+    <tr><td align="left" port="id">id: integer, PK</td></tr>
+    <tr><td align="left">address: varchar, UNIQUE</td></tr></table>>];
+
+  orders [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dde7f2"><b>orders</b></td></tr>
+    <tr><td align="left" port="id">id: integer, PK</td></tr>
+    <tr><td align="left">order_number: varchar, UNIQUE</td></tr>
+    <tr><td align="left">order_date: date</td></tr>
+    <tr><td align="left">delivery_date: date</td></tr>
+    <tr><td align="left" port="pp">pickup_point_id: integer, FK</td></tr>
+    <tr><td align="left">client_full_name: varchar</td></tr>
+    <tr><td align="left">code: integer</td></tr>
+    <tr><td align="left">status: varchar</td></tr></table>>];
+
+  order_product [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dde7f2"><b>order_product</b></td></tr>
+    <tr><td align="left" port="o">order_id: integer, FK</td></tr>
+    <tr><td align="left" port="p">product_id: varchar, FK</td></tr>
+    <tr><td align="left">quantity: integer</td></tr></table>>];
+
+  products [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#dde7f2"><b>products</b></td></tr>
+    <tr><td align="left" port="article">article: varchar, PK</td></tr>
+    <tr><td align="left">name: varchar</td></tr>
+    <tr><td align="left">unit: varchar</td></tr>
+    <tr><td align="left">price: double precision</td></tr>
+    <tr><td align="left">supplier: varchar</td></tr>
+    <tr><td align="left">manufacturer: varchar</td></tr>
+    <tr><td align="left">category: varchar</td></tr>
+    <tr><td align="left">discount: integer</td></tr>
+    <tr><td align="left">quantity: integer</td></tr>
+    <tr><td align="left">description: varchar</td></tr>
+    <tr><td align="left">photo: varchar</td></tr></table>>];
+
+  pickup_points:id -> orders:pp [label="1 : N"];
+  orders:id -> order_product:o [label="1 : N"];
+  products:article -> order_product:p [label="1 : N"];
+}
