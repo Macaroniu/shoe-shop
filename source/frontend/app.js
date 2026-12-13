@@ -279,9 +279,9 @@ function getStockInfo(product) {
         return { stockStatus: 'out-of-stock', stockText: 'Нет в наличии' };
     }
     if (product.quantity < LOW_STOCK_THRESHOLD) {
-        return { stockStatus: 'low-stock', stockText: `Мало: ${product.quantity} ${product.unit}` };
+        return { stockStatus: 'low-stock', stockText: `Мало в наличии: ${product.quantity} ${product.unit}` };
     }
-    return { stockStatus: 'in-stock', stockText: `В наличии: ${product.quantity} ${product.unit}` };
+    return { stockStatus: 'in-stock', stockText: `Много в наличии: ${product.quantity} ${product.unit}` };
 }
 
 function createProductCard(product) {
