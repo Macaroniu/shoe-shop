@@ -49,9 +49,14 @@ def check_connection():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
     except OperationalError as exc:
+        url = engine.url
+        if os.getenv("DATABASE_URL"):
+            source = "переменную окружения DATABASE_URL"
+        else:
+            source = f"раздел [database] файла {CONFIG_PATH}"
         raise RuntimeError(
-            "Не удалось подключиться к базе данных. "
-            "Проверьте параметры раздела [database] в файле config.ini и убедитесь, что сервер PostgreSQL запущен."
+            f"Не удалось подключиться к базе данных {url.database} на сервере {url.host}:{url.port} "
+            f"(пользователь {url.username}). Проверьте {source} и убедитесь, что сервер PostgreSQL запущен."
         ) from exc
 
 
