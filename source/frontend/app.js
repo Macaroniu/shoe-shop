@@ -1,4 +1,6 @@
 const API_BASE_URL = 'http://localhost:8000';
+// Порог остатка: при меньшем количестве товар считается имеющимся в малом количестве
+const LOW_STOCK_THRESHOLD = 10;
 
 let currentUser = null;
 let authToken = null;
@@ -269,6 +271,19 @@ function renderProducts() {
     });
 }
 
+/**
+ * Статус наличия товара: нет в наличии, мало (меньше LOW_STOCK_THRESHOLD) или достаточно.
+ */
+function getStockInfo(product) {
+    if (product.quantity === 0) {
+        return { stockStatus: 'out-of-stock', stockText: 'Нет в наличии' };
+    }
+    if (product.quantity < LOW_STOCK_THRESHOLD) {
+        return { stockStatus: 'low-stock', stockText: `Мало: ${product.quantity} ${product.unit}` };
+    }
+    return { stockStatus: 'in-stock', stockText: `В наличии: ${product.quantity} ${product.unit}` };
+}
+
 function createProductCard(product) {
     const card = document.createElement('div');
     card.className = 'product-card';
@@ -281,15 +296,7 @@ function createProductCard(product) {
     const hasDiscount = product.discount > 0;
 
     // Определяем статус наличия
-    let stockStatus = 'in-stock';
-    let stockText = `В наличии: ${product.quantity} ${product.unit}`;
-    if (product.quantity === 0) {
-        stockStatus = 'out-of-stock';
-        stockText = 'Нет в наличии';
-    } else if (product.quantity < 10) {
-        stockStatus = 'low-stock';
-        stockText = `Мало: ${product.quantity} ${product.unit}`;
-    }
+    const { stockStatus, stockText } = getStockInfo(product);
 
     // Формируем изображение
     let imageHtml = '';
