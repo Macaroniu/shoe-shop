@@ -282,13 +282,13 @@ function createProductCard(product) {
 
     // Определяем статус наличия
     let stockStatus = 'in-stock';
-    let stockText = `В наличии: ${product.quantity} ${product.unit}`;
+    let stockText = `Много в наличии: ${product.quantity} ${product.unit}`;
     if (product.quantity === 0) {
         stockStatus = 'out-of-stock';
         stockText = 'Нет в наличии';
     } else if (product.quantity < 10) {
         stockStatus = 'low-stock';
-        stockText = `Мало: ${product.quantity} ${product.unit}`;
+        stockText = `Мало в наличии: ${product.quantity} ${product.unit}`;
     }
 
     // Формируем изображение
