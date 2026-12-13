@@ -1,12 +1,27 @@
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from src.api.routers import auth, orders, products
+from src.db.database import check_connection
 
-app = FastAPI(title="Shoe Shop API", description="API для магазина обуви ООО «Обувь»", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Проверяем базу данных до приёма запросов, чтобы ошибка настроек была видна сразу при запуске
+    check_connection()
+    yield
+
+
+app = FastAPI(
+    title="Shoe Shop API",
+    description="API для магазина обуви ООО «Обувь»",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,

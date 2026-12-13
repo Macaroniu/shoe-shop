@@ -2,8 +2,9 @@ import configparser
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -40,6 +41,18 @@ engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
+
+
+def check_connection():
+    """Проверка подключения к базе данных при запуске сервера."""
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except OperationalError as exc:
+        raise RuntimeError(
+            "Не удалось подключиться к базе данных. "
+            "Проверьте параметры раздела [database] в файле config.ini и убедитесь, что сервер PostgreSQL запущен."
+        ) from exc
 
 
 def get_db():
