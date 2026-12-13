@@ -60,6 +60,46 @@
 
 Не выполняйте `docker compose down -v`: эта команда удаляет контейнеры вместе с томами.
 
+## Постоянное хранение и сети
+
+**Том.** Файлы PostgreSQL хранятся в именованном томе `db_data` (в Docker он называется
+`shoe-shop_db_data`), подключённом к каталогу `/var/lib/postgresql/data` контейнера `db`. Том не зависит
+от жизненного цикла контейнера: данные сохраняются при `docker compose stop`, `docker compose down`
+и `docker compose up -d --force-recreate db`. Проверить том: `docker volume ls --filter name=shoe-shop`,
+`docker volume inspect shoe-shop_db_data`.
+
+**Резервная копия.** Копии хранятся в каталоге `backups/`, который исключён из Git.
+
+```
+mkdir backups
+docker compose exec db pg_dump -U shoe_user -d shoe_store -f /tmp/shoe_store_backup.sql
+docker compose cp db:/tmp/shoe_store_backup.sql ./backups/shoe_store_backup.sql
+```
+
+**Восстановление** (только в пустую базу, например в новый том):
+
+```
+docker compose cp ./backups/shoe_store_backup.sql db:/tmp/restore.sql
+docker compose exec db psql -v ON_ERROR_STOP=1 -U shoe_user -d shoe_store -f /tmp/restore.sql
+```
+
+Ошибка `relation already exists` означает, что база не пуста: не удаляйте таблицы, а выясните, какие
+данные уже есть в томе.
+
+**Запуск:** `docker compose up -d`, проверка: `docker compose ps -a` и `docker compose run --rm db-check`.
+
+**Сеть и адреса.** Сервисы `db` и `db-check` подключены к пользовательской сети `shoe-backend`
+(драйвер bridge, в Docker — `shoe-shop_shoe-backend`):
+
+- `db-check` и другие контейнеры сети обращаются к базе по имени сервиса: `db:5432`;
+- сервер API на компьютере подключается к опубликованному порту `localhost:5433` (`config.ini`);
+- порт опубликован только на интерфейсе `127.0.0.1` (`docker compose port db 5432`), из локальной сети
+  база недоступна; для `db-check` публикация порта не нужна.
+
+**Внимание.** `docker compose stop` только останавливает контейнеры; `docker compose down` удаляет
+контейнеры и сети проекта, но сохраняет именованные тома; `docker compose down -v` удаляет и тома —
+вместе с ними будет потеряна база. Не выполняйте `down -v` без свежей резервной копии.
+
 ## Структура репозитория
 
 - `source/src/` — сервер API (FastAPI): маршруты, схемы, модели базы данных
