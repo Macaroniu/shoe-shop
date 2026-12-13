@@ -33,6 +33,33 @@
 Учебные учётные записи администратора, менеджера и клиента создаёт модуль `source/src/db/init_db.py`
 (они уже есть в скрипте `database/shoe_store.sql`).
 
+## Запуск PostgreSQL через Docker Compose
+
+Вместо установки PostgreSQL на компьютер базу можно запустить в контейнере. Сервер API и веб-интерфейс
+запускаются на компьютере, как описано выше; в контейнерах работают только PostgreSQL (сервис `db`)
+и вспомогательная проверка подключения (сервис `db-check`).
+
+Предварительные требования: Docker Desktop (Docker Engine с Linux-контейнерами) и Docker Compose
+(команда `docker compose`).
+
+1. Создать файл `.env` по образцу и указать в нём собственный локальный пароль:
+   `cp .env.example .env`, затем заменить значение `POSTGRES_PASSWORD`. Файл `.env` в Git не добавляется.
+2. Собрать образ проверки и запустить сервисы: `docker compose up --build -d`.
+3. Проверить состояние: `docker compose ps -a` — сервис `db` в состоянии `Up (healthy)`, сервис `db-check`
+   завершён с кодом 0 (`Exited (0)`): это одноразовая проверка.
+4. Импортировать скрипт базы данных (один раз, в пустую базу):
+   `docker compose cp database/shoe_store.sql db:/tmp/shoe_store.sql`,
+   `docker compose exec db psql -v ON_ERROR_STOP=1 -U shoe_user -d shoe_store -f /tmp/shoe_store.sql`.
+5. Повторить проверку: `docker compose run --rm db-check` — ожидается `OK: база=shoe_store; таблиц=5`.
+6. Указать в `config.ini` адрес контейнерной базы: `host = localhost`, `port = 5433` (значение
+   `POSTGRES_HOST_PORT`), пароль — как в `.env`. Внутри Compose сервис `db-check` обращается к базе
+   по имени сервиса `db` и порту 5432.
+7. Запустить сервер API и открыть веб-интерфейс (см. раздел «Установка и запуск»).
+8. Остановить сервисы: `docker compose stop`, возобновить: `docker compose start`.
+   Журналы: `docker compose logs --tail=40 db` и `docker compose logs --tail=40 db-check`.
+
+Не выполняйте `docker compose down -v`: эта команда удаляет контейнеры вместе с томами.
+
 ## Структура репозитория
 
 - `source/src/` — сервер API (FastAPI): маршруты, схемы, модели базы данных
@@ -42,6 +69,8 @@
 - `static/xls/` — исходные данные для импорта из Excel
 - `database/` — скрипт базы данных
 - `docs/` — ER-диаграмма
+- `docker/db-check/` — образ проверки подключения к PostgreSQL (Dockerfile, `check_db.py`)
+- `compose.yaml`, `.env.example` — запуск PostgreSQL и проверки через Docker Compose
 - `xls_parse.py` — импорт пользователей, пунктов выдачи и заказов из Excel
 
 ## База данных
